@@ -1,0 +1,43 @@
+
+{% extends "base.html" %}
+
+{% block title %}Verifica email | ReUse{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+
+    <h1>Invia un nuovo link di verifica</h1>
+
+    <p>
+        Inserisci l'indirizzo email utilizzato durante la registrazione.
+        Ti invieremo un nuovo link per verificare il tuo account.
+    </p>
+
+    <form method="POST">
+
+        <label for="email">Indirizzo email</label>
+
+        <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Inserisci la tua email"
+            required
+            autocomplete="email"
+        >
+
+        <button type="submit" class="btn">
+            Invia link di verifica
+        </button>
+
+    </form>
+
+    <p>
+        Hai già verificato la tua email?
+        <a href="{{ url_for('login') }}">Accedi</a>
+    </p>
+
+</section>
+
+{% endblock %}
