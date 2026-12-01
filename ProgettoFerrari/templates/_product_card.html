@@ -1,0 +1,22 @@
+{% from "_macros.html" import photo %}
+<a href="{{ url_for('product_detail', product_id=product.id) }}"
+   class="product-card product-link {% if product.status == 'sold' %}is-sold{% endif %}">
+    <div class="product-thumb">
+        {{ photo(product.id, product.name, product.has_image) }}
+
+        {% if product.status == 'sold' %}
+            <span class="ribbon ribbon-sold">Venduto</span>
+        {% elif product.created_at and (now - product.created_at).days < 7 %}
+            <span class="ribbon">Nuovo</span>
+        {% endif %}
+    </div>
+    <span class="badge">{{ product.category or "Altro" }}</span>
+    <h3>{{ product.name }}</h3>
+    {% if product.description %}
+        <p>{{ product.description[:80] }}{% if product.description|length > 80 %}…{% endif %}</p>
+    {% endif %}
+    <p class="product-price">{{ "%.2f"|format(product.price) }} €</p>
+    {% if product.seller %}
+        <p class="seller">di {{ product.seller }}</p>
+    {% endif %}
+</a>

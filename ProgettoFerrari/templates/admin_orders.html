@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Ordini | Admin{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <div class="page-header">
+        <div>
+            <span class="tag">AMMINISTRAZIONE</span>
+            <h1>Ordini</h1>
+        </div>
+    </div>
+
+    {% include "_admin_nav.html" %}
+
+    {% if orders %}
+        <div class="my-list">
+            {% for order in orders %}
+                <div class="order-card">
+
+                    <div class="order-head">
+                        <div>
+                            <h3>Ordine #{{ order.id }} · {{ order.buyer }}</h3>
+                            <p class="seller">{{ order.buyer_email }} · {{ order.order_date.strftime("%d/%m/%Y %H:%M") }}</p>
+                        </div>
+                        <div class="order-total">
+                            <strong>{{ "%.2f"|format(order.total) }} €</strong>
+                            <form method="POST" action="{{ url_for('admin_order_status', order_id=order.id) }}" class="status-form">
+                                <select name="status">
+                                    {% for s in statuses %}
+                                        <option value="{{ s }}" {% if s == order.status %}selected{% endif %}>{{ s }}</option>
+                                    {% endfor %}
+                                    {% if order.status not in statuses %}
+                                        <option value="{{ order.status }}" selected disabled>{{ order.status }}</option>
+                                    {% endif %}
+                                </select>
+                                <button type="submit" class="btn secondary">Salva</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <ul class="order-items">
+                        {% for item in order.lines %}
+                            <li>
+                                <span>{{ item.product_name }}</span>
+                                <span>{{ "%.2f"|format(item.unit_price) }} €</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <span>🧾</span>
+            <h3>Nessun ordine</h3>
+            <p>Gli ordini effettuati dagli utenti appariranno qui.</p>
+        </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}

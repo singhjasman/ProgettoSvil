@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import photo %}
+
+{% block title %}I miei annunci | ReUse{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <div class="page-header">
+        <div>
+            <span class="tag">AREA PERSONALE</span>
+            <h1>I miei annunci</h1>
+        </div>
+        <a href="{{ url_for('product_new') }}" class="btn primary">Pubblica annuncio</a>
+    </div>
+
+    {% if products %}
+
+        <div class="my-list">
+            {% for product in products %}
+                <div class="my-item">
+
+                    <div class="cart-thumb">{{ photo(product.id, product.name, product.has_image, size="thumb") }}</div>
+
+                    <div class="my-item-info">
+                        <h3>
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a>
+                        </h3>
+                        <p>
+                            <span class="badge">{{ product.category or "Altro" }}</span>
+                            {% if product.status != STATUS_AVAILABLE %}
+                                <span class="badge badge-sold">Venduto</span>
+                            {% endif %}
+                            <strong class="inline-price">{{ "%.2f"|format(product.price) }} €</strong>
+                        </p>
+                    </div>
+
+                    <div class="my-item-actions">
+                        <a href="{{ url_for('product_edit', product_id=product.id) }}" class="btn secondary">Modifica</a>
+
+                        <form method="POST" action="{{ url_for('product_toggle_sold', product_id=product.id) }}">
+                            <button type="submit" class="btn secondary">
+                                {% if product.status == STATUS_AVAILABLE %}Venduto{% else %}Riattiva{% endif %}
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                              action="{{ url_for('product_delete', product_id=product.id) }}"
+                              onsubmit="return confirm('Eliminare definitivamente questo annuncio?');">
+                            <button type="submit" class="btn danger">Elimina</button>
+                        </form>
+                    </div>
+
+                </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <span>📦</span>
+            <h3>Non hai ancora pubblicato annunci</h3>
+            <p>Pubblica il tuo primo oggetto in pochi secondi.</p>
+            <a href="{{ url_for('product_new') }}" class="btn primary">Pubblica annuncio</a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

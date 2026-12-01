@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import photo %}
+
+{% block title %}Carrello | ReUse{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <div class="page-header">
+        <div>
+            <span class="tag">ACQUISTI</span>
+            <h1>Il tuo carrello</h1>
+        </div>
+    </div>
+
+    {% if items %}
+
+        <div class="cart-layout">
+
+            <div class="my-list">
+                {% for item in items %}
+                    <div class="my-item">
+
+                        <div class="cart-thumb">{{ photo(item.id, item.name, item.has_image, size="thumb") }}</div>
+
+                        <div class="my-item-info">
+                            <h3><a href="{{ url_for('product_detail', product_id=item.id) }}">{{ item.name }}</a></h3>
+                            <p>
+                                <span class="badge">{{ item.category or "Altro" }}</span>
+                                {% if item.status != STATUS_AVAILABLE %}
+                                    <span class="badge badge-sold">Non più disponibile</span>
+                                {% endif %}
+                                <strong class="inline-price">{{ "%.2f"|format(item.price) }} €</strong>
+                            </p>
+                            <p class="seller">di {{ item.seller }}</p>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('cart_remove', product_id=item.id) }}">
+                            <button type="submit" class="btn danger">Rimuovi</button>
+                        </form>
+
+                    </div>
+                {% endfor %}
+            </div>
+
+            <aside class="detail-side">
+                <h3>Riepilogo</h3>
+                <p class="detail-price">{{ "%.2f"|format(total) }} €</p>
+                <p class="seller">Gli articoli non più disponibili non vengono conteggiati.</p>
+
+                <form method="POST" action="{{ url_for('checkout') }}">
+                    <button type="submit" class="btn primary full">Conferma acquisto</button>
+                </form>
+            </aside>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <span>🛒</span>
+            <h3>Il carrello è vuoto</h3>
+            <p>Esplora gli annunci e aggiungi quello che ti piace.</p>
+            <a href="{{ url_for('products_list') }}" class="btn primary">Esplora annunci</a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,16 @@
+{# Foto prodotto: mostrata INTERA (contain) su sfondo sfocato della stessa foto #}
+{% macro photo(id, name, has_image, zoom=False, size="card") %}
+<div class="img-frame img-{{ size }}">
+    {% if has_image %}
+        {% set src = url_for('product_image', product_id=id) %}
+        <img class="img-bg" src="{{ src }}" alt="" aria-hidden="true" loading="lazy">
+        <img class="img-main" src="{{ src }}" alt="{{ name }}" loading="lazy"
+             {% if zoom %}data-zoom="{{ src }}" tabindex="0" title="Clicca per ingrandire"{% endif %}>
+        {% if zoom %}
+            <button type="button" class="zoom-btn" data-zoom-open aria-label="Apri la foto a schermo intero">⤢</button>
+        {% endif %}
+    {% else %}
+        <span class="img-placeholder">📦</span>
+    {% endif %}
+</div>
+{% endmacro %}

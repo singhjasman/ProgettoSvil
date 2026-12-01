@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Messaggi | ReUse{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <div class="page-header">
+        <div>
+            <span class="tag">AREA PERSONALE</span>
+            <h1>Messaggi</h1>
+        </div>
+    </div>
+
+    {% if conversations %}
+
+        <div class="my-list">
+            {% for c in conversations %}
+                <a href="{{ url_for('conversation', product_id=c.product_id, other_id=c.other_id) }}"
+                   class="my-item conv-item {% if c.unread %}conv-unread{% endif %}">
+
+                    <div class="avatar avatar-small">{{ c.other_name[0]|upper }}</div>
+
+                    <div class="my-item-info">
+                        <h3>{{ c.other_name }}</h3>
+                        <p class="seller">Annuncio: {{ c.product_name }}</p>
+                        <p class="conv-preview">
+                            {% if c.last_mine %}Tu: {% endif %}{{ c.last_body[:90] }}{% if c.last_body|length > 90 %}…{% endif %}
+                        </p>
+                    </div>
+
+                    <div class="conv-meta">
+                        <span class="seller">{{ c.last_date.strftime("%d/%m %H:%M") }}</span>
+                        {% if c.unread %}
+                            <span class="count-pill">{{ c.unread }}</span>
+                        {% endif %}
+                    </div>
+
+                </a>
+            {% endfor %}
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <span>💬</span>
+            <h3>Nessun messaggio</h3>
+            <p>Apri un annuncio e usa "Contatta il venditore" per iniziare una conversazione.</p>
+            <a href="{{ url_for('products_list') }}" class="btn primary">Esplora annunci</a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

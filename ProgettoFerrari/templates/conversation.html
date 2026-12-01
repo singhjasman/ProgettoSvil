@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Chat con {{ other.username }} | ReUse{% endblock %}
+
+{% block content %}
+
+<section class="page-section chat-section">
+
+    <a href="{{ url_for('messages_inbox') }}" class="back-link">← Tutti i messaggi</a>
+
+    <div class="chat-header">
+        <div class="avatar avatar-small">{{ other.username[0]|upper }}</div>
+        <div>
+            <h2>{{ other.username }}</h2>
+            <p class="seller">
+                Annuncio:
+                <a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a>
+                · {{ "%.2f"|format(product.price) }} €
+            </p>
+        </div>
+    </div>
+
+    <div class="chat-box">
+        {% if thread %}
+            {% for m in thread %}
+                <div class="bubble {% if m.sender_id == me %}bubble-mine{% else %}bubble-theirs{% endif %}">
+                    <p>{{ m.body }}</p>
+                    <span>{{ m.created_at.strftime("%d/%m/%Y %H:%M") }}</span>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted chat-empty">Nessun messaggio. Scrivi tu per primo!</p>
+        {% endif %}
+    </div>
+
+    <form method="POST" class="chat-form">
+        <textarea name="body" rows="2" maxlength="2000" placeholder="Scrivi un messaggio..." required></textarea>
+        <button type="submit" class="btn primary">Invia</button>
+    </form>
+
+</section>
+
+{% endblock %}

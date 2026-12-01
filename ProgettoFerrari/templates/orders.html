@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}I miei acquisti | ReUse{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <div class="page-header">
+        <div>
+            <span class="tag">AREA PERSONALE</span>
+            <h1>I miei acquisti</h1>
+        </div>
+    </div>
+
+    {% if orders %}
+
+        <div class="my-list">
+            {% for order in orders %}
+                <div class="order-card">
+
+                    <div class="order-head">
+                        <div>
+                            <h3>Ordine #{{ order.id }}</h3>
+                            <p class="seller">{{ order.order_date.strftime("%d/%m/%Y %H:%M") }}</p>
+                        </div>
+                        <div class="order-total">
+                            <span class="badge">{{ order.status }}</span>
+                            <strong>{{ "%.2f"|format(order.total) }} €</strong>
+                        </div>
+                    </div>
+
+                    <ul class="order-items">
+                        {% for item in order.lines %}
+                            <li>
+                                <span>{{ item.product_name }}</span>
+                                <span>{{ "%.2f"|format(item.unit_price) }} €</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <span>🛍️</span>
+            <h3>Nessun acquisto ancora</h3>
+            <p>Quando acquisterai qualcosa lo troverai qui.</p>
+            <a href="{{ url_for('products_list') }}" class="btn primary">Esplora annunci</a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

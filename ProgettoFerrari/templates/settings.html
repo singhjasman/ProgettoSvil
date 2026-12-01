@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Impostazioni | ReUse{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <div class="page-header">
+        <div>
+            <span class="tag">AREA PERSONALE</span>
+            <h1>Impostazioni</h1>
+        </div>
+    </div>
+
+    <div class="settings-grid">
+
+        <form method="POST" action="{{ url_for('settings_password') }}" class="auth-card form-card">
+            <h3>Cambia password</h3>
+
+            <label for="current_password">Password attuale</label>
+            <input type="password" id="current_password" name="current_password" required>
+
+            <label for="new_password">Nuova password</label>
+            <input type="password" id="new_password" name="new_password" minlength="8" placeholder="Almeno 8 caratteri" required>
+
+            <label for="confirm_password">Conferma nuova password</label>
+            <input type="password" id="confirm_password" name="confirm_password" minlength="8" required>
+
+            <button type="submit" class="btn primary full">Aggiorna password</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('settings_email') }}" class="auth-card form-card">
+            <h3>Cambia email</h3>
+            <p class="seller field-note">
+                Attuale: <strong>{{ current_user.email }}</strong>.
+                Dovrai verificare la nuova email prima di accedere di nuovo.
+            </p>
+
+            <label for="new_email">Nuova email</label>
+            <input type="email" id="new_email" name="new_email" required>
+
+            <label for="email_password">Password</label>
+            <input type="password" id="email_password" name="password" required>
+
+            <button type="submit" class="btn primary full">Cambia email</button>
+        </form>
+
+        {% if current_user.role != 'admin' %}
+        <form method="POST" action="{{ url_for('settings_deactivate') }}"
+              class="auth-card form-card danger-zone"
+              onsubmit="return confirm('Disattivare il tuo account? Gli annunci non saranno più visibili.');">
+            <h3>Disattiva account</h3>
+            <p class="seller field-note">
+                Il tuo account e i tuoi annunci non saranno più visibili e non potrai accedere.
+                Per riattivarlo dovrai contattare un amministratore.
+            </p>
+
+            <label for="deactivate_password">Password</label>
+            <input type="password" id="deactivate_password" name="password" required>
+
+            <button type="submit" class="btn danger full">Disattiva account</button>
+        </form>
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

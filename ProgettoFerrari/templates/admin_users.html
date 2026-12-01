@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Utenti | Admin{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <div class="page-header">
+        <div>
+            <span class="tag">AMMINISTRAZIONE</span>
+            <h1>Utenti</h1>
+        </div>
+    </div>
+
+    {% include "_admin_nav.html" %}
+
+    <form method="GET" class="filters">
+        <input type="text" name="q" value="{{ search }}" placeholder="Cerca per nome o email...">
+        <button type="submit" class="btn primary">Cerca</button>
+    </form>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Utente</th><th>Ruolo</th><th>Stato</th><th>Azioni</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td>
+                        <strong>{{ u.username }}</strong><br>
+                        <span class="seller">{{ u.email }}</span>
+                    </td>
+                    <td><span class="badge">{{ u.role }}</span></td>
+                    <td>
+                        {% if u.is_active %}<span class="badge">Attivo</span>{% else %}<span class="badge badge-sold">Disattivato</span>{% endif %}
+                        {% if u.is_verified %}<span class="badge">Verificato</span>{% else %}<span class="badge badge-warn">Non verificato</span>{% endif %}
+                    </td>
+                    <td class="table-actions">
+                        {% if not u.is_verified %}
+                        <form method="POST" action="{{ url_for('admin_user_action', user_id=u.id, action='verify') }}">
+                            <button type="submit" class="btn secondary">Verifica</button>
+                        </form>
+                        {% endif %}
+
+                        {% if u.id != current_user.id %}
+                        <form method="POST" action="{{ url_for('admin_user_action', user_id=u.id, action='toggle-admin') }}">
+                            <button type="submit" class="btn secondary">
+                                {% if u.role == 'admin' %}Rimuovi admin{% else %}Rendi admin{% endif %}
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin_user_action', user_id=u.id, action='toggle-active') }}"
+                              {% if u.is_active %}onsubmit="return confirm('Disattivare questo account?');"{% endif %}>
+                            <button type="submit" class="btn {% if u.is_active %}danger{% else %}secondary{% endif %}">
+                                {% if u.is_active %}Disattiva{% else %}Riattiva{% endif %}
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="seller">(tu)</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="muted">Nessun utente trovato.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}

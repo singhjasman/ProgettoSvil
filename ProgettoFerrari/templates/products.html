@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Annunci | ReUse{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <div class="page-header">
+        <div>
+            <span class="tag">ESPLORA</span>
+            <h1>Tutti gli annunci</h1>
+        </div>
+
+        {% if session.get("user_id") %}
+            <a href="{{ url_for('product_new') }}" class="btn primary">Pubblica annuncio</a>
+        {% endif %}
+    </div>
+
+    <form method="GET" class="filters">
+
+        <input
+            type="text"
+            name="q"
+            value="{{ search }}"
+            placeholder="Cerca un oggetto..."
+        >
+
+        <select name="category">
+            <option value="">Tutte le categorie</option>
+            {% for c in categories %}
+                <option value="{{ c.name }}" {% if c.name == selected_category %}selected{% endif %}>
+                    {{ c.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="sort">
+            <option value="recent" {% if sort == "recent" %}selected{% endif %}>Più recenti</option>
+            <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Prezzo crescente</option>
+            <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Prezzo decrescente</option>
+        </select>
+
+        <button type="submit" class="btn primary">Cerca</button>
+
+    </form>
+
+    {% if products %}
+
+        <div class="product-list">
+            {% for product in products %}
+                {% include "_product_card.html" %}
+            {% endfor %}
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <span>🔎</span>
+            <h3>Nessun annuncio trovato</h3>
+            <p>Prova a cambiare la ricerca o i filtri.</p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

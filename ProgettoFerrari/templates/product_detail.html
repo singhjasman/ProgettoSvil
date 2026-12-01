@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "_macros.html" import photo %}
+
+{% block title %}{{ product.name }} | ReUse{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <nav class="breadcrumb" aria-label="Percorso">
+        <a href="{{ url_for('home') }}">Home</a> <span>›</span>
+        <a href="{{ url_for('products_list') }}">Annunci</a> <span>›</span>
+        {% if product.category %}
+            <a href="{{ url_for('products_list', category=product.category) }}">{{ product.category }}</a> <span>›</span>
+        {% endif %}
+        <strong>{{ product.name }}</strong>
+    </nav>
+
+    <div class="detail-card">
+
+        <div class="detail-main">
+
+            {% if product.has_image %}
+                {{ photo(product.id, product.name, true, zoom=True, size='detail') }}
+            {% endif %}
+
+            <span class="badge">{{ product.category or "Altro" }}</span>
+
+            {% if product.status != STATUS_AVAILABLE %}
+                <span class="badge badge-sold">Venduto</span>
+            {% endif %}
+
+            <h1>{{ product.name }}</h1>
+
+            <h2 class="detail-subtitle">Descrizione</h2>
+            <p class="detail-description">{{ product.description or "Nessuna descrizione." }}</p>
+
+            <ul class="detail-meta">
+                <li><span>Categoria</span><strong>{{ product.category or "Altro" }}</strong></li>
+                {% if product.created_at %}
+                    <li><span>Pubblicato il</span><strong>{{ product.created_at.strftime("%d/%m/%Y") }}</strong></li>
+                {% endif %}
+                <li><span>Stato</span><strong>{% if product.status == STATUS_AVAILABLE %}Disponibile{% else %}Venduto{% endif %}</strong></li>
+            </ul>
+        </div>
+
+        <aside class="detail-side">
+            <p class="detail-price">{{ "%.2f"|format(product.price) }} €</p>
+
+            <div class="seller-card">
+                <div class="avatar avatar-small">{{ product.seller[0]|upper }}</div>
+                <div>
+                    <strong>{{ product.seller }}</strong>
+                    <p class="seller">Venditore</p>
+                </div>
+            </div>
+
+            {% if is_owner %}
+
+                <a href="{{ url_for('product_edit', product_id=product.id) }}" class="btn primary full">Modifica</a>
+
+                <form method="POST" action="{{ url_for('product_toggle_sold', product_id=product.id) }}">
+                    <button type="submit" class="btn secondary full">
+                        {% if product.status == STATUS_AVAILABLE %}Segna come venduto{% else %}Rimetti in vendita{% endif %}
+                    </button>
+                </form>
+
+                <form method="POST"
+                      action="{{ url_for('product_delete', product_id=product.id) }}"
+                      onsubmit="return confirm('Eliminare definitivamente questo annuncio?');">
+                    <button type="submit" class="btn danger full">Elimina</button>
+                </form>
+
+            {% elif not session.get("user_id") %}
+
+                <a href="{{ url_for('login') }}" class="btn primary full">Accedi per acquistare</a>
+
+            {% elif product.status == STATUS_AVAILABLE %}
+
+                {% if in_cart %}
+                    <a href="{{ url_for('cart') }}" class="btn secondary full">Già nel carrello – vai al carrello</a>
+                {% else %}
+                    <form method="POST" action="{{ url_for('cart_add', product_id=product.id) }}">
+                        <button type="submit" class="btn primary full">Aggiungi al carrello</button>
+                    </form>
+                {% endif %}
+
+                <a href="{{ url_for('conversation', product_id=product.id, other_id=product.user_id) }}"
+                   class="btn secondary full contact-btn">Contatta il venditore</a>
+
+            {% endif %}
+        </aside>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Annunci | Admin{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <div class="page-header">
+        <div>
+            <span class="tag">AMMINISTRAZIONE</span>
+            <h1>Annunci</h1>
+        </div>
+    </div>
+
+    {% include "_admin_nav.html" %}
+
+    <form method="GET" class="filters">
+        <input type="text" name="q" value="{{ search }}" placeholder="Cerca per titolo o venditore...">
+        <select name="status">
+            <option value="">Tutti gli stati</option>
+            <option value="available" {% if status == 'available' %}selected{% endif %}>Disponibili</option>
+            <option value="sold" {% if status == 'sold' %}selected{% endif %}>Venduti</option>
+        </select>
+        <button type="submit" class="btn primary">Filtra</button>
+    </form>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Annuncio</th><th>Prezzo</th><th>Stato</th><th>Azioni</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td>{{ p.id }}</td>
+                    <td>
+                        <a href="{{ url_for('product_detail', product_id=p.id) }}"><strong>{{ p.name }}</strong></a><br>
+                        <span class="seller">{{ p.category or "Altro" }} · di {{ p.seller }}</span>
+                    </td>
+                    <td>{{ "%.2f"|format(p.price) }} €</td>
+                    <td>
+                        {% if p.status == STATUS_AVAILABLE %}<span class="badge">Disponibile</span>{% else %}<span class="badge badge-sold">Venduto</span>{% endif %}
+                    </td>
+                    <td class="table-actions">
+                        <form method="POST" action="{{ url_for('admin_product_action', product_id=p.id, action='toggle-status') }}">
+                            <button type="submit" class="btn secondary">
+                                {% if p.status == STATUS_AVAILABLE %}Segna venduto{% else %}Riattiva{% endif %}
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin_product_action', product_id=p.id, action='delete') }}"
+                              onsubmit="return confirm('Eliminare definitivamente questo annuncio?');">
+                            <button type="submit" class="btn danger">Elimina</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="muted">Nessun annuncio trovato.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}

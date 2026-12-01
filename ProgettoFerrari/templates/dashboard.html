@@ -21,55 +21,79 @@
 
     <div class="dashboard-menu">
 
-        <a href="{{ url_for('home') }}" class="dashboard-card">
+        <a href="{{ url_for('products_list') }}" class="dashboard-card">
             <span class="dashboard-icon">🔍</span>
             <h3>Esplora prodotti</h3>
             <p>Scopri gli articoli disponibili</p>
         </a>
 
-        <div class="dashboard-card disabled">
+        <a href="{{ url_for('product_new') }}" class="dashboard-card">
             <span class="dashboard-icon">➕</span>
             <h3>Pubblica annuncio</h3>
-            <p>Disponibile prossimamente</p>
-        </div>
+            <p>Metti in vendita un oggetto</p>
+        </a>
 
-        <div class="dashboard-card disabled">
+        <a href="{{ url_for('my_products') }}" class="dashboard-card">
             <span class="dashboard-icon">📦</span>
             <h3>I miei annunci</h3>
-            <p>Disponibile prossimamente</p>
-        </div>
+            <p>{{ products|length }} pubblicati</p>
+        </a>
 
-        <div class="dashboard-card disabled">
-            <span class="dashboard-icon">❤️</span>
-            <h3>Preferiti</h3>
-            <p>Disponibile prossimamente</p>
-        </div>
+        <a href="{{ url_for('cart') }}" class="dashboard-card">
+            <span class="dashboard-icon">🛒</span>
+            <h3>Carrello</h3>
+            <p>{% if cart_count %}{{ cart_count }} articoli{% else %}Vuoto{% endif %}</p>
+        </a>
 
-        <div class="dashboard-card disabled">
+        <a href="{{ url_for('orders') }}" class="dashboard-card">
             <span class="dashboard-icon">🛍️</span>
             <h3>I miei acquisti</h3>
-            <p>Disponibile prossimamente</p>
-        </div>
+            <p>Storico dei tuoi ordini</p>
+        </a>
 
-        <div class="dashboard-card disabled">
+        <a href="{{ url_for('messages_inbox') }}" class="dashboard-card">
             <span class="dashboard-icon">💬</span>
             <h3>Messaggi</h3>
-            <p>Disponibile prossimamente</p>
-        </div>
+            <p>{% if unread_count %}{{ unread_count }} da leggere{% else %}Le tue conversazioni{% endif %}</p>
+        </a>
 
-        <div class="dashboard-card disabled">
+        <a href="{{ url_for('profile') }}" class="dashboard-card">
             <span class="dashboard-icon">👤</span>
             <h3>Il mio profilo</h3>
-            <p>Disponibile prossimamente</p>
-        </div>
+            <p>Modifica i tuoi dati</p>
+        </a>
 
-        <div class="dashboard-card disabled">
+        <a href="{{ url_for('settings') }}" class="dashboard-card">
             <span class="dashboard-icon">⚙️</span>
             <h3>Impostazioni</h3>
-            <p>Disponibile prossimamente</p>
-        </div>
+            <p>Password, email e account</p>
+        </a>
+
+        {% if user.role == 'admin' %}
+        <a href="{{ url_for('admin_index') }}" class="dashboard-card">
+            <span class="dashboard-icon">🛡️</span>
+            <h3>Pannello admin</h3>
+            <p>Utenti, annunci e ordini</p>
+        </a>
+        {% endif %}
 
     </div>
+
+    <section class="dashboard-section">
+
+        <h2>I miei ultimi annunci</h2>
+
+        {% if products %}
+            <div class="product-list">
+                {% for product in products[:4] %}
+                    {% include "_product_card.html" %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted">Non hai ancora pubblicato annunci.</p>
+        {% endif %}
+
+    </section>
 
     <section class="dashboard-section">
 

@@ -52,27 +52,40 @@
 
     <div class="category-grid">
 
-        <div class="category-card">
-            <span>📱</span>
-            <h3>Elettronica</h3>
-        </div>
-
-        <div class="category-card">
-            <span>👕</span>
-            <h3>Abbigliamento</h3>
-        </div>
-
-        <div class="category-card">
-            <span>🛋️</span>
-            <h3>Casa e arredamento</h3>
-        </div>
-
-        <div class="category-card">
-            <span>⚽</span>
-            <h3>Sport e hobby</h3>
-        </div>
+        {% for c in categories %}
+        <a href="{{ url_for('products_list', category=c.name) }}" class="category-card category-link">
+            <span>{{ c.icon }}</span>
+            <h3>{{ c.name }}</h3>
+        </a>
+        {% endfor %}
 
     </div>
+
+</section>
+
+<section class="latest">
+
+    <div class="section-heading">
+        <div>
+            <span class="tag">NOVITÀ</span>
+            <h2>Ultimi annunci</h2>
+        </div>
+        <a href="{{ url_for('products_list') }}" class="see-all">Vedi tutti →</a>
+    </div>
+
+    {% if products %}
+        <div class="product-list">
+            {% for product in products %}
+                {% include "_product_card.html" %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <span>🌱</span>
+            <h3>Ancora nessun annuncio</h3>
+            <p>Sii il primo a pubblicare qualcosa!</p>
+        </div>
+    {% endif %}
 
 </section>
 
@@ -80,10 +93,14 @@
 
     <div>
         <h2>Hai qualcosa che non utilizzi più?</h2>
-        <p>Registrati e preparati a pubblicare il tuo primo annuncio.</p>
+        <p>Pubblica il tuo primo annuncio in pochi secondi.</p>
     </div>
 
-    <a href="/register" class="btn white">Inizia a vendere</a>
+    {% if session.get("user_id") %}
+        <a href="{{ url_for('product_new') }}" class="btn white">Pubblica annuncio</a>
+    {% else %}
+        <a href="/register" class="btn white">Inizia a vendere</a>
+    {% endif %}
 
 </section>
 

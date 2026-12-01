@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Admin | ReUse{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <div class="page-header">
+        <div>
+            <span class="tag">AMMINISTRAZIONE</span>
+            <h1>Pannello admin</h1>
+        </div>
+    </div>
+
+    {% include "_admin_nav.html" %}
+
+    {% if stats %}
+    <div class="stats-grid stats-grid-wide">
+        <div class="stat-card"><strong>{{ stats.users }}</strong><span>Utenti</span></div>
+        <div class="stat-card"><strong>{{ stats.verified_users }}</strong><span>Email verificate</span></div>
+        <div class="stat-card"><strong>{{ stats.inactive_users }}</strong><span>Account disattivati</span></div>
+        <div class="stat-card"><strong>{{ stats.active_products }}</strong><span>Annunci attivi</span></div>
+        <div class="stat-card"><strong>{{ stats.sold_products }}</strong><span>Annunci venduti</span></div>
+        <div class="stat-card"><strong>{{ stats.orders_count }}</strong><span>Ordini</span></div>
+        <div class="stat-card"><strong>{{ "%.2f"|format(stats.revenue) }} €</strong><span>Totale venduto</span></div>
+    </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}

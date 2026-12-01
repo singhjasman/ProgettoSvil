@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Il mio profilo | ReUse{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+
+    <div class="dashboard-header">
+        <div>
+            <span class="tag">AREA PERSONALE</span>
+            <h1>Il mio profilo</h1>
+            <p>Gestisci i tuoi dati pubblici.</p>
+        </div>
+        <div class="avatar">{{ user.username[0]|upper }}</div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <strong>{{ stats.active_listings }}</strong>
+            <span>Annunci attivi</span>
+        </div>
+        <div class="stat-card">
+            <strong>{{ stats.sold_listings }}</strong>
+            <span>Oggetti venduti</span>
+        </div>
+        <div class="stat-card">
+            <strong>{{ stats.purchases }}</strong>
+            <span>Acquisti</span>
+        </div>
+    </div>
+
+    <form method="POST" class="auth-card form-card profile-form">
+
+        <label for="username">Nome utente</label>
+        <input type="text" id="username" name="username" maxlength="50"
+               value="{{ user.username }}" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" value="{{ user.email }}" disabled>
+
+        <p class="seller field-note">
+            {% if user.is_verified %}✓ Email verificata{% else %}Email non verificata{% endif %}
+            · Per cambiare email vai nelle <a href="{{ url_for('settings') }}">impostazioni</a>.
+        </p>
+
+        <p class="seller field-note">Ruolo: <strong>{{ user.role }}</strong></p>
+
+        <button type="submit" class="btn primary full">Salva profilo</button>
+
+    </form>
+
+</section>
+
+{% endblock %}

@@ -8,6 +8,8 @@
 
     <title>{% block title %}ReUse{% endblock %}</title>
 
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E♻️%3C/text%3E%3C/svg%3E">
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -21,9 +23,16 @@
         <div class="nav-links">
 
             <a href="/">Home</a>
+            <a href="{{ url_for('products_list') }}">Annunci</a>
 
             {% if session.get("user_id") %}
 
+                <a href="{{ url_for('product_new') }}">Vendi</a>
+                <a href="{{ url_for('cart') }}">Carrello{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+                <a href="{{ url_for('messages_inbox') }}">Messaggi{% if unread_count %} <span class="count-pill">{{ unread_count }}</span>{% endif %}</a>
+                {% if current_user and current_user.role == 'admin' %}
+                    <a href="{{ url_for('admin_index') }}">Admin</a>
+                {% endif %}
                 <a href="/dashboard">Il mio account</a>
                 <a href="/logout" class="nav-button">Esci</a>
 
@@ -42,7 +51,7 @@
 
         {% with messages = get_flashed_messages() %}
             {% for message in messages %}
-                <div class="message">{{ message }}</div>
+                <div class="message" role="status"><span>{{ message }}</span><button type="button" class="message-close" aria-label="Chiudi">×</button></div>
             {% endfor %}
         {% endwith %}
 
@@ -53,6 +62,75 @@
     <footer>
         <p>© 2026 ReUse - Dai una seconda vita agli oggetti.</p>
     </footer>
+
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto a schermo intero">
+        <button type="button" class="lightbox-close" aria-label="Chiudi">✕</button>
+        <img id="lightbox-img" alt="">
+        <p class="lightbox-hint">Clicca sulla foto per ingrandire · Esc per chiudere</p>
+    </div>
+
+    <script>
+    (function () {
+        var lb = document.getElementById("lightbox");
+        var img = document.getElementById("lightbox-img");
+        var closeBtn = lb.querySelector(".lightbox-close");
+        var lastFocus = null;
+
+        function openBox(src, alt) {
+            img.src = src;
+            img.alt = alt || "";
+            lb.hidden = false;
+            document.body.classList.add("no-scroll");
+            closeBtn.focus();
+        }
+
+        function closeBox() {
+            lb.hidden = true;
+            lb.classList.remove("zoomed");
+            img.removeAttribute("src");
+            document.body.classList.remove("no-scroll");
+            if (lastFocus) lastFocus.focus();
+        }
+
+        document.addEventListener("click", function (e) {
+            var trigger = e.target.closest("[data-zoom], [data-zoom-open]");
+            if (trigger) {
+                var main = trigger.closest(".img-frame").querySelector(".img-main");
+                lastFocus = trigger;
+                openBox(main.getAttribute("data-zoom"), main.alt);
+                return;
+            }
+            if (e.target === lb || e.target.closest(".lightbox-close")) closeBox();
+
+            var msgClose = e.target.closest(".message-close");
+            if (msgClose) msgClose.parentElement.remove();
+        });
+
+        img.addEventListener("click", function () { lb.classList.toggle("zoomed"); });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && !lb.hidden) closeBox();
+            if ((e.key === "Enter" || e.key === " ") && e.target.hasAttribute &&
+                e.target.hasAttribute("data-zoom")) { e.preventDefault(); e.target.click(); }
+        });
+
+        // I messaggi si chiudono da soli dopo qualche secondo
+        setTimeout(function () {
+            document.querySelectorAll(".message").forEach(function (m) {
+                m.classList.add("message-hide");
+                setTimeout(function () { m.remove(); }, 400);
+            });
+        }, 6000);
+
+        // Ombra sulla barra di navigazione quando si scorre
+        var nav = document.querySelector(".navbar");
+        function onScroll() { nav.classList.toggle("navbar-scrolled", window.scrollY > 8); }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+    })();
+    </script>
+
+    {% block scripts %}{% endblock %}
 
 </body>
 </html>
